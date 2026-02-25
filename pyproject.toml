@@ -4,7 +4,9 @@ version = "0.1.0"
 description = "getfullyear SDK for Python"
 readme = "README.md"
 requires-python = ">=3.8"
-dependencies = ["requests>=2.32.3"]
+dependencies = [
+    "httpx>=0.28.1",
+]
 
 [dependency-groups]
 dev = ["pytest>=8.3.4"]

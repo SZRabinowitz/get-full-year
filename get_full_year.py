@@ -1,6 +1,6 @@
 from datetime import datetime
 
-import requests
+import httpx
 
 API_URL = "https://getfullyear.com/api"
 
@@ -16,13 +16,21 @@ class Year(int):
 
 
 class FullYear:
-    def __init__(self):
-        self.year: Year = None
-        self.sponsored_by: str = None
-        self._get_data()
+    year: Year
+    sponsored_by: str
 
-    def _get_data(self) -> Year:
-        with requests.get(f"{API_URL}/year") as response:
+    def __init__(self, _init: bool = True):
+        if not _init:
+            self._get_data()
+
+    def _get_data(self) -> None:
+        response = httpx.get(f"{API_URL}/year")
+        self.year = Year(response.json()["year"])
+        self.sponsored_by = response.json()["sponsored_by"]
+
+    async def _get_data_async(self) -> None:
+        async with httpx.AsyncClient() as client:
+            response = await client.get(f"{API_URL}/year")
             self.year = Year(response.json()["year"])
             self.sponsored_by = response.json()["sponsored_by"]
 
@@ -33,8 +41,15 @@ class FullYear:
         return f"Year: {self.year} - Sponsored By: {self.sponsored_by}"
 
 
+async def FullYearAsync():
+    full_year = FullYear(_init=False)
+    await full_year._get_data_async()
+    return full_year
+
+
 class console:
     # getfullyear Terms of Service requires the user to `console.log` the sponsored_by attribute.
     # However, Python does not have a `console.log` function. We implement this function here.
+    @staticmethod
     def log(s: str):
         print(s)
