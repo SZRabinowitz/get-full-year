@@ -1,7 +1,5 @@
 from datetime import datetime
 
-import requests
-
 API_URL = "https://getfullyear.com/api"
 
 
@@ -16,15 +14,28 @@ class Year(int):
 
 
 class FullYear:
-    def __init__(self):
-        self.year: Year = None
-        self.sponsored_by: str = None
-        self._get_data()
+    year: Year
+    sponsored_by: str
 
-    def _get_data(self) -> Year:
-        with requests.get(f"{API_URL}/year") as response:
-            self.year = Year(response.json()["year"])
-            self.sponsored_by = response.json()["sponsored_by"]
+    def __init__(self, _init: bool = True):
+        if not _init:
+            self._get_data()
+
+    def _get_data(self) -> None:
+        from pyreqwest.simple.sync_request import pyreqwest_get
+
+        response = pyreqwest_get(f"{API_URL}/year").send()
+        response_json = response.json()
+        self.year = Year(response_json["year"])
+        self.sponsored_by = response_json["sponsored_by"]
+
+    async def _get_data_async(self) -> None:
+        from pyreqwest.simple.request import pyreqwest_get
+
+        response = await pyreqwest_get(f"{API_URL}/year").send()
+        response_json = await response.json()
+        self.year = Year(response_json["year"])
+        self.sponsored_by = response_json["sponsored_by"]
 
     def __repr__(self):
         return f"<FullYear(year={self.year}, sponsored_by='{self.sponsored_by}')>"
@@ -33,8 +44,15 @@ class FullYear:
         return f"Year: {self.year} - Sponsored By: {self.sponsored_by}"
 
 
+async def FullYearAsync():
+    full_year = FullYear(_init=False)
+    await full_year._get_data_async()
+    return full_year
+
+
 class console:
     # getfullyear Terms of Service requires the user to `console.log` the sponsored_by attribute.
     # However, Python does not have a `console.log` function. We implement this function here.
+    @staticmethod
     def log(s: str):
         print(s)

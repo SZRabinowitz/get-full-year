@@ -3,9 +3,12 @@
 An API Wrapper for getfullyear.com.
 
 ## Usage:
+
 ```python
->>> from get_full_year import FullYear, console
+>>> from get_full_year import FullYear, console,FullYearAsync
 >>> full_year = FullYear()
+>>> # or get year asynchronously
+>>> # full_year = await FullYearAsync()
 >>> full_year.year
 2025
 >>> full_year.sponsored_by
@@ -19,9 +22,11 @@ False
 ```
 
 ## Limitations
-- Currently, we don't know the full details of the get-full-year enterprise edition, so our library doesn't support it. 
+
+- Currently, we don't know the full details of the get-full-year enterprise edition, so our library doesn't support it.
 - While you can do arithmetic operations on the year attribute, they return (int) instead of (Year)
 
 ## Roadmap
+
 - Get enterprise information, and support it in this library
-- Possibly, `console.log` the sponsored message automatically (to ensure compliance). Possibly not. 
+- Possibly, `console.log` the sponsored message automatically (to ensure compliance). Possibly not.
