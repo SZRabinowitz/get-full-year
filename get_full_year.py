@@ -1,7 +1,5 @@
 from datetime import datetime
 
-import httpx
-
 API_URL = "https://getfullyear.com/api"
 
 
@@ -24,15 +22,20 @@ class FullYear:
             self._get_data()
 
     def _get_data(self) -> None:
-        response = httpx.get(f"{API_URL}/year")
-        self.year = Year(response.json()["year"])
-        self.sponsored_by = response.json()["sponsored_by"]
+        from pyreqwest.simple.sync_request import pyreqwest_get
+
+        response = pyreqwest_get(f"{API_URL}/year").send()
+        response_json = response.json()
+        self.year = Year(response_json["year"])
+        self.sponsored_by = response_json["sponsored_by"]
 
     async def _get_data_async(self) -> None:
-        async with httpx.AsyncClient() as client:
-            response = await client.get(f"{API_URL}/year")
-            self.year = Year(response.json()["year"])
-            self.sponsored_by = response.json()["sponsored_by"]
+        from pyreqwest.simple.request import pyreqwest_get
+
+        response = await pyreqwest_get(f"{API_URL}/year").send()
+        response_json = await response.json()
+        self.year = Year(response_json["year"])
+        self.sponsored_by = response_json["sponsored_by"]
 
     def __repr__(self):
         return f"<FullYear(year={self.year}, sponsored_by='{self.sponsored_by}')>"
